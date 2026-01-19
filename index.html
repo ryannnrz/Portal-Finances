@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Portal Finances | Seu cantinho de finanças</title>
+    <style>
+      /* --- CORE VARIABLES --- */
+      :root {
+        --primary: #00e676;
+        --primary-glow: rgba(0, 230, 118, 0.4);
+        --primary-dark: #00c853;
+        --accent: #69f0ae;
+
+        --bg-dark: #0f1115;
+        --surface-dark: #181b21;
+        --surface-hover: #232730;
+
+        --bg-light: #f2f4f8;
+        --surface-light: #ffffff;
+
+        --text-main-dark: #ffffff;
+        --text-sec-dark: #a0a4ab;
+
+        --text-main-light: #1a1a1a;
+        --text-sec-light: #666666;
+
+        --danger: #ff3d57;
+        --radius: 24px;
+        --font-main: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+          Roboto, Helvetica, Arial, sans-serif;
+      }
+
+      [data-theme="dark"] {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --text: var(--text-main-dark);
+        --text-sec: var(--text-sec-dark);
+        --glass: rgba(24, 27, 33, 0.85);
+        --border: rgba(255, 255, 255, 0.08);
+      }
+
+      [data-theme="light"] {
+        --bg: var(--bg-light);
+        --surface: var(--surface-light);
+        --text: var(--text-main-light);
+        --text-sec: var(--text-sec-light);
+        --glass: rgba(255, 255, 255, 0.9);
+        --border: rgba(0, 0, 0, 0.05);
+      }
+
+      /* --- RESET & BASE --- */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+        outline: none;
+      }
+      body {
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: var(--font-main);
+        height: 100vh;
+        overflow: hidden;
+        transition: background 0.5s ease, color 0.5s ease;
+        user-select: none;
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+
+      /* --- TYPOGRAPHY & UTILS --- */
+      h1,
+      h2,
+      h3 {
+        font-weight: 700;
+        letter-spacing: -0.5px;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .fade-in {
+        animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      .btn {
+        border: none;
+        padding: 16px 32px;
+        border-radius: 50px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s cubic-bezier(0.25, 0.8, 0.25, 1),
+          box-shadow 0.2s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        position: relative;
+        overflow: hidden;
+      }
+      .btn:active {
+        transform: scale(0.96);
+      }
+      .btn-primary {
+        background: linear-gradient(
+          135deg,
+          var(--primary),
+          var(--primary-dark)
+        );
+        color: #051a0d;
+        box-shadow: 0 8px 20px var(--primary-glow);
+      }
+      .btn-sec {
+        background: transparent;
+        border: 2px solid var(--text-sec);
+        color: var(--text);
+      }
+      .btn-danger {
+        background: rgba(255, 61, 87, 0.1);
+        color: var(--danger);
+      }
+
+      /* --- LAYOUT --- */
+      .screen {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg);
+        overflow-y: auto;
+        z-index: 10;
+      }
+
+      /* --- WELCOME SCREEN --- */
+      #welcome-screen {
+        justify-content: center;
+        align-items: center;
+        padding: 30px;
+        text-align: center;
+      }
+
+      .welcome-avatar-container {
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        padding: 6px;
+        background: linear-gradient(135deg, var(--primary), transparent);
+        margin-bottom: 30px;
+        position: relative;
+        opacity: 0;
+        animation: entranceScale 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+          pulseGlow 4s ease-in-out infinite 1.2s;
+      }
+
+      .welcome-avatar-img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background-color: var(--surface);
+        background-size: cover;
+        background-position: center;
+        border: 4px solid var(--bg);
+        position: relative;
+        z-index: 2;
+      }
+
+      .logo-placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        font-weight: 800;
+        color: var(--primary);
+      }
+
+      .welcome-title {
+        font-size: 2rem;
+        margin-bottom: 8px;
+        color: var(--primary);
+        text-shadow: 0 0 20px rgba(0, 230, 118, 0.2);
+      }
+      .welcome-subtitle {
+        color: var(--text-sec);
+        font-size: 1rem;
+        margin-bottom: 40px;
+      }
+      .user-greeting {
+        font-size: 1.5rem;
+        margin-bottom: 10px;
+        color: var(--text);
+      }
+
+      /* --- DASHBOARD HEADER --- */
+      header {
+        padding: 20px 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--glass);
+        border-bottom: 1px solid var(--border);
+        z-index: 20;
+        position: sticky;
+        top: 0;
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+      }
+      .header-profile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+      }
+      .header-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: var(--surface-hover);
+        background-size: cover;
+        background-position: center;
+        border: 2px solid var(--primary);
+      }
+      .header-text h3 {
+        font-size: 1rem;
+        margin-bottom: 2px;
+      }
+      .header-text p {
+        font-size: 0.75rem;
+        color: var(--text-sec);
+      }
+
+      /* --- CHART SECTION --- */
+      .chart-wrapper {
+        margin: 25px;
+        background: var(--surface);
+        border-radius: var(--radius);
+        padding: 30px;
+        position: relative;
+        box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.2);
+        border: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .chart-total-label {
+        font-size: 0.85rem;
+        color: var(--text-sec);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 5px;
+      }
+      .chart-total-value {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--text);
+        margin-bottom: 20px;
+      }
+
+      /* Wrapper para garantir posicionamento do texto no centro */
+      .donut-wrapper {
+        position: relative;
+        width: 220px;
+        height: 220px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .donut-chart {
+        transform: rotate(-90deg);
+        max-width: 220px;
+        position: relative;
+        z-index: 2;
+      }
+
+      /* BUGFIX: Reduzido stroke-width no hover para evitar o "quadrado" */
+      .donut-segment {
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        cursor: pointer;
+        transform-origin: center;
+      }
+      .donut-segment:hover {
+        stroke-width: 8; /* Era 28, causando o bug visual */
+        opacity: 1;
+        filter: drop-shadow(0 0 6px rgba(0, 230, 118, 0.4));
+        z-index: 10;
+      }
+
+      /* Elemento central do gráfico */
+      .chart-center-content {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        z-index: 1;
+        pointer-events: none;
+        width: 120px;
+      }
+      .chart-center-pct {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: var(--text);
+        line-height: 1;
+      }
+      .chart-center-label {
+        font-size: 0.75rem;
+        color: var(--text-sec);
+        margin-top: 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* --- TRANSACTIONS LIST --- */
+      .list-container {
+        padding: 0 25px 120px 25px;
+      }
+      .list-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+      .list-header h3 {
+        font-size: 1.1rem;
+      }
+      .list-header span {
+        font-size: 0.8rem;
+        color: var(--primary);
+        cursor: pointer;
+      }
+
+      .t-item {
+        background: var(--surface);
+        padding: 18px;
+        border-radius: 18px;
+        margin-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 1px solid var(--border);
+        transition: transform 0.2s;
+        cursor: pointer;
+      }
+      .t-item:active {
+        transform: scale(0.98);
+        background: var(--surface-hover);
+      }
+      .t-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: rgba(0, 230, 118, 0.1);
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        margin-right: 15px;
+      }
+      .t-info {
+        flex: 1;
+      }
+      .t-name {
+        font-weight: 600;
+        font-size: 1rem;
+        color: var(--text);
+        margin-bottom: 4px;
+      }
+      .t-date {
+        font-size: 0.75rem;
+        color: var(--text-sec);
+      }
+      .t-val {
+        font-weight: 700;
+        color: var(--text);
+        font-size: 1rem;
+      }
+
+      /* --- FAB --- */
+      .fab {
+        position: fixed;
+        bottom: 30px;
+        right: 25px;
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: var(--primary);
+        color: #000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        box-shadow: 0 10px 30px var(--primary-glow);
+        cursor: pointer;
+        z-index: 100;
+        transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+      .fab:hover {
+        transform: scale(1.1);
+      }
+
+      /* --- MODALS --- */
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(8px);
+        z-index: 200;
+        display: flex;
+        align-items: flex-end;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s;
+      }
+      .modal-overlay.active {
+        opacity: 1;
+        pointer-events: all;
+      }
+      .modal-card {
+        width: 100%;
+        background: var(--bg);
+        border-top-left-radius: 30px;
+        border-top-right-radius: 30px;
+        padding: 35px 25px;
+        transform: translateY(100%);
+        transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        max-height: 90vh;
+        overflow-y: auto;
+        border-top: 1px solid var(--border);
+        padding-bottom: calc(35px + env(safe-area-inset-bottom));
+      }
+      .modal-overlay.active .modal-card {
+        transform: translateY(0);
+      }
+
+      .input-group {
+        margin-bottom: 20px;
+      }
+      .input-group label {
+        display: block;
+        color: var(--text-sec);
+        font-size: 0.85rem;
+        margin-bottom: 8px;
+      }
+      .input-field {
+        width: 100%;
+        padding: 16px;
+        border-radius: 16px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--text);
+        font-size: 1rem;
+        transition: border-color 0.3s;
+      }
+      .input-field:focus {
+        border-color: var(--primary);
+      }
+
+      /* --- MASCOT --- */
+      .mascot-wrapper {
+        position: fixed;
+        pointer-events: none;
+        z-index: 9999;
+        transition: top 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+          left 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s,
+          transform 0.3s;
+        opacity: 0;
+        transform: scale(0.8);
+        width: 250px;
+        height: 100px;
+      }
+      .mascot-wrapper.active {
+        opacity: 1;
+        transform: scale(1);
+      }
+      .porty-body {
+        width: 60px;
+        height: 60px;
+        background: var(--surface);
+        border-radius: 40% 40% 45% 45%;
+        border: 3px solid var(--primary);
+        box-shadow: 0 0 30px var(--primary-glow);
+        position: absolute;
+        left: 0;
+        top: 20px;
+        animation: float 3s ease-in-out infinite;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      .porty-face {
+        display: flex;
+        gap: 10px;
+        margin-top: 8px;
+      }
+      .porty-eye {
+        width: 10px;
+        height: 14px;
+        background: var(--primary);
+        border-radius: 10px;
+        animation: blink 4s infinite;
+      }
+      .porty-bubble {
+        position: absolute;
+        top: 0;
+        left: 75px;
+        background: var(--surface);
+        border: 1px solid var(--primary);
+        color: var(--text);
+        padding: 15px;
+        border-radius: 0 20px 20px 20px;
+        width: 180px;
+        pointer-events: auto;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        font-size: 0.9rem;
+      }
+
+      /* --- ANIMATIONS --- */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes entranceScale {
+        0% {
+          opacity: 0;
+          transform: scale(0.8) translateY(20px);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+      @keyframes pulseGlow {
+        0%,
+        100% {
+          box-shadow: 0 0 0px var(--primary-glow);
+          transform: scale(1);
+        }
+        50% {
+          box-shadow: 0 0 20px var(--primary-glow);
+          transform: scale(1.02);
+        }
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-8px);
+        }
+      }
+      @keyframes blink {
+        0%,
+        90%,
+        100% {
+          transform: scaleY(1);
+        }
+        95% {
+          transform: scaleY(0.1);
+        }
+      }
+    </style>
+  </head>
+  <body data-theme="dark">
+    <div
+      id="toast"
+      style="
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-100px);
+        background: var(--surface);
+        border: 1px solid var(--primary);
+        color: var(--text);
+        padding: 12px 24px;
+        border-radius: 50px;
+        z-index: 10000;
+        transition: transform 0.4s;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        width: max-content;
+        max-width: 90%;
+      "
+    >
+      <span id="toast-icon">✨</span> <span id="toast-msg">Mensagem</span>
+    </div>
+
+    <section id="welcome-screen" class="screen">
+      <div class="welcome-avatar-container" id="welcome-avatar-container">
+        <div
+          class="welcome-avatar-img logo-placeholder"
+          id="welcome-avatar-display"
+        >
+          PF
+        </div>
+      </div>
+
+      <div id="welcome-text-group" class="fade-in">
+        <h1 class="welcome-title">Portal Finances</h1>
+        <p class="welcome-subtitle">Seu cantinho de finanças.</p>
+      </div>
+
+      <div
+        id="login-actions"
+        class="hidden fade-in"
+        style="width: 100%; max-width: 320px"
+      >
+        <p class="user-greeting" id="user-greeting-text">Bem-vindo de volta!</p>
+        <button
+          class="btn btn-primary"
+          style="width: 100%; margin-top: 20px"
+          onclick="App.router('dashboard')"
+        >
+          Entrar
+        </button>
+        <button
+          class="btn btn-sec"
+          style="font-size: 0.8rem; border: none; margin-top: 10px"
+          onclick="App.router('setup')"
+        >
+          Não sou eu
+        </button>
+      </div>
+
+      <div
+        id="start-actions"
+        class="hidden fade-in"
+        style="width: 100%; max-width: 320px"
+      >
+        <button
+          class="btn btn-primary"
+          style="width: 100%"
+          onclick="App.router('setup')"
+        >
+          Começar
+        </button>
+      </div>
+    </section>
+
+    <section
+      id="setup-screen"
+      class="screen hidden"
+      style="padding: 40px 30px; justify-content: center"
+    >
+      <h2 style="font-size: 1.8rem; margin-bottom: 10px; color: var(--primary)">
+        Vamos configurar
+      </h2>
+      <p style="color: var(--text-sec); margin-bottom: 40px">É rapidinho.</p>
+
+      <div class="input-group">
+        <label>Seu Nome</label>
+        <input
+          type="text"
+          id="setup-name"
+          class="input-field"
+          placeholder="Como quer ser chamado?"
+        />
+      </div>
+
+      <div class="input-group">
+        <label>Faixa Etária</label>
+        <select id="setup-age" class="input-field">
+          <option value="15-17">15 - 17 anos</option>
+          <option value="18-24">18 - 24 anos</option>
+          <option value="25+">25+ anos</option>
+        </select>
+      </div>
+
+      <button
+        class="btn btn-primary"
+        style="width: 100%; margin-top: 20px"
+        onclick="App.finishSetup()"
+      >
+        Criar meu Portal
+      </button>
+    </section>
+
+    <section id="dashboard" class="screen hidden">
+      <header id="header-area">
+        <div class="header-profile" onclick="App.openSettings()">
+          <div class="header-avatar" id="dash-avatar"></div>
+          <div class="header-text">
+            <p>Olá,</p>
+            <h3 id="dash-name">Visitante</h3>
+          </div>
+        </div>
+        <button
+          class="btn btn-sec"
+          style="width: 40px; height: 40px; padding: 0; border: none"
+          onclick="App.openSettings()"
+        >
+          ⚙️
+        </button>
+      </header>
+
+      <div style="overflow-y: auto; padding-bottom: 100px">
+        <div class="chart-wrapper" id="chart-area">
+          <div class="chart-total-label">Gasto Total</div>
+          <div class="chart-total-value" id="total-display">R$ 0,00</div>
+
+          <div class="donut-wrapper">
+            <svg
+              width="220"
+              height="220"
+              viewBox="0 0 42 42"
+              class="donut-chart"
+              id="main-chart"
+            >
+              <circle
+                cx="21"
+                cy="21"
+                r="15.915"
+                fill="transparent"
+                stroke="var(--bg)"
+                stroke-width="4"
+              ></circle>
+            </svg>
+            <div class="chart-center-content">
+              <div class="chart-center-pct" id="chart-center-pct">100%</div>
+              <div class="chart-center-label" id="chart-center-label">
+                Total
+              </div>
+            </div>
+          </div>
+
+          <div
+            id="chart-legend"
+            style="
+              display: flex;
+              gap: 15px;
+              flex-wrap: wrap;
+              justify-content: center;
+              margin-top: 20px;
+            "
+          ></div>
+        </div>
+
+        <div class="list-container" id="list-area">
+          <div class="list-header">
+            <h3>Últimas finanças</h3>
+            <span onclick="Tutorial.start(true)">Ajuda?</span>
+          </div>
+          <div id="transactions-list"></div>
+        </div>
+      </div>
+
+      <div class="fab" id="fab-btn" onclick="App.openTransactionModal()">+</div>
+    </section>
+
+    <div class="mascot-wrapper" id="mascot">
+      <div class="porty-body">
+        <div class="porty-face">
+          <div class="porty-eye"></div>
+          <div class="porty-eye"></div>
+        </div>
+      </div>
+      <div class="porty-bubble">
+        <p id="mascot-text">Olá!</p>
+        <div style="text-align: right; margin-top: 10px">
+          <button
+            onclick="Tutorial.next()"
+            style="
+              background: var(--primary);
+              border: none;
+              padding: 8px 16px;
+              border-radius: 8px;
+              font-weight: bold;
+              cursor: pointer;
+              color: #000;
+            "
+          >
+            Ok
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="t-modal">
+      <div class="modal-card">
+        <h2 id="modal-title" style="margin-bottom: 25px">Novo Gasto</h2>
+        <input type="hidden" id="edit-id" />
+
+        <div class="input-group">
+          <label>Onde você gastou?</label>
+          <input
+            type="text"
+            id="t-name"
+            class="input-field"
+            placeholder="Ex: Mercado..."
+          />
+        </div>
+
+        <div class="input-group">
+          <label>Valor (R$)</label>
+          <input
+            type="number"
+            id="t-value"
+            class="input-field"
+            placeholder="0.00"
+            step="0.01"
+            inputmode="decimal"
+          />
+        </div>
+
+        <div class="input-group">
+          <label>Categoria</label>
+          <div style="display: flex; gap: 10px">
+            <select
+              id="t-category"
+              class="input-field"
+              style="flex: 1"
+            ></select>
+            <button
+              class="btn btn-sec"
+              onclick="App.addCategory()"
+              style="width: 50px"
+            >
+              +
+            </button>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 15px; margin-top: 30px">
+          <button
+            class="btn btn-sec"
+            style="flex: 1"
+            onclick="App.closeModals()"
+          >
+            Cancelar
+          </button>
+          <button
+            class="btn btn-primary"
+            style="flex: 1"
+            onclick="App.saveTransaction()"
+          >
+            Salvar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="details-modal">
+      <div class="modal-card">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+          "
+        >
+          <h2>Detalhes</h2>
+          <button
+            onclick="App.closeModals()"
+            style="
+              background: none;
+              border: none;
+              font-size: 1.5rem;
+              color: var(--text);
+            "
+          >
+            ×
+          </button>
+        </div>
+        <div
+          style="
+            background: var(--surface-hover);
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+          "
+        >
+          <p style="font-size: 0.9rem; color: var(--text-sec)">Valor</p>
+          <h1 id="det-value" style="color: var(--primary)">R$ 0,00</h1>
+        </div>
+        <div style="display: grid; gap: 15px">
+          <div>
+            <p style="font-size: 0.8rem; color: var(--text-sec)">Nome</p>
+            <p id="det-name" style="font-size: 1.1rem; font-weight: 600">-</p>
+          </div>
+          <div>
+            <p style="font-size: 0.8rem; color: var(--text-sec)">Categoria</p>
+            <p id="det-cat">-</p>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+            <div>
+              <p style="font-size: 0.8rem; color: var(--text-sec)">Data</p>
+              <p id="det-date">-</p>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top: 30px; display: flex; gap: 10px">
+          <button
+            class="btn btn-primary"
+            style="flex: 1"
+            onclick="App.editFromDetails()"
+          >
+            Editar
+          </button>
+          <button
+            class="btn btn-danger"
+            style="flex: 1"
+            onclick="App.deleteFromDetails()"
+          >
+            Apagar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="settings-modal">
+      <div class="modal-card">
+        <h2>Ajustes</h2>
+        <br />
+        <div class="input-group" style="text-align: center">
+          <label>Sua Foto</label>
+          <div
+            style="
+              width: 80px;
+              height: 80px;
+              background: var(--surface-hover);
+              border-radius: 50%;
+              margin: 0 auto 10px auto;
+              overflow: hidden;
+              position: relative;
+              border: 2px solid var(--primary);
+            "
+          >
+            <img
+              id="settings-avatar-preview"
+              src=""
+              style="
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: none;
+              "
+            />
+            <div
+              id="settings-avatar-placeholder"
+              style="
+                width: 100%;
+                height: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: var(--text-sec);
+              "
+            >
+              Img
+            </div>
+          </div>
+          <input
+            type="file"
+            id="avatar-upload"
+            accept="image/*"
+            onchange="App.handleAvatarUpload(this)"
+            style="display: none"
+          />
+          <button
+            class="btn btn-sec"
+            style="padding: 5px 15px; font-size: 0.8rem"
+            onclick="document.getElementById('avatar-upload').click()"
+          >
+            Alterar Foto
+          </button>
+        </div>
+        <div class="input-group">
+          <label>Nome</label>
+          <input type="text" id="sett-name" class="input-field" />
+        </div>
+        <div
+          class="input-group"
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface);
+            padding: 15px;
+            border-radius: 15px;
+          "
+        >
+          <span>Modo Escuro</span>
+          <input
+            type="checkbox"
+            id="theme-toggle"
+            onchange="App.toggleTheme()"
+          />
+        </div>
+        <div
+          style="
+            margin-top: 20px;
+            border-top: 1px solid var(--border);
+            padding-top: 20px;
+          "
+        >
+          <button
+            class="btn btn-sec"
+            style="
+              width: 100%;
+              border-color: var(--primary);
+              color: var(--primary);
+            "
+            onclick="App.archiveCycle()"
+          >
+            ✨ Iniciar Novo Ciclo
+          </button>
+        </div>
+        <div style="margin-top: 20px">
+          <button
+            class="btn btn-danger"
+            style="width: 100%; font-size: 0.8rem"
+            onclick="App.hardReset()"
+          >
+            Resetar Aplicativo
+          </button>
+        </div>
+        <button
+          class="btn btn-primary"
+          style="width: 100%; margin-top: 20px"
+          onclick="App.saveSettings()"
+        >
+          Salvar
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const DB_KEY = "portal_finances_db_v3";
+
+      const Data = {
+        state: {
+          user: { name: "", age: "", avatar: null },
+          expenses: [],
+          categories: ["Casa", "Alimentação", "Lazer", "Transporte"],
+          settings: { theme: "dark", setupDone: false, tutorialDone: false },
+        },
+        load: function () {
+          const saved = localStorage.getItem(DB_KEY);
+          if (saved) {
+            try {
+              const parsed = JSON.parse(saved);
+              this.state = {
+                ...this.state,
+                ...parsed,
+                user: { ...this.state.user, ...parsed.user },
+                settings: { ...this.state.settings, ...parsed.settings },
+              };
+            } catch (e) {
+              console.error("Error loading", e);
+            }
+          }
+          document.body.setAttribute("data-theme", this.state.settings.theme);
+          document.getElementById("theme-toggle").checked =
+            this.state.settings.theme === "dark";
+        },
+        save: function () {
+          localStorage.setItem(DB_KEY, JSON.stringify(this.state));
+        },
+        addExpense: function (name, val, cat) {
+          this.state.expenses.push({
+            id: Date.now().toString(36),
+            name,
+            value: val,
+            category: cat,
+            createdAt: new Date().toISOString(),
+          });
+          this.save();
+        },
+      };
+
+      const UI = {
+        get: (id) => document.getElementById(id),
+        showScreen: (id) => {
+          document
+            .querySelectorAll(".screen")
+            .forEach((s) => s.classList.add("hidden"));
+          const el = document.getElementById(id);
+          el.classList.remove("hidden");
+          el.classList.add("fade-in");
+        },
+        formatCurrency: (val) =>
+          new Intl.NumberFormat("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          }).format(val),
+        toast: (msg, icon = "✅") => {
+          const t = UI.get("toast");
+          UI.get("toast-msg").innerText = msg;
+          UI.get("toast-icon").innerText = icon;
+          t.style.transform = "translateX(-50%) translateY(0)";
+          setTimeout(
+            () => (t.style.transform = "translateX(-50%) translateY(-100px)"),
+            3000
+          );
+        },
+        renderAvatar: (imgElement, placeholderElement, isHeader = false) => {
+          const avatar = Data.state.user.avatar;
+          if (avatar) {
+            // Se for Header ou Welcome (divs com background)
+            imgElement.style.backgroundImage = `url(${avatar})`;
+            imgElement.innerText = "";
+            if (placeholderElement) placeholderElement.style.display = "none";
+
+            // Se for elemento de Imagem (Settings preview)
+            if (imgElement.tagName === "IMG") {
+              imgElement.style.display = "block";
+              imgElement.src = avatar;
+            } else {
+              // Garante estilo correto para div
+              imgElement.style.backgroundSize = "cover";
+              imgElement.style.backgroundPosition = "center";
+            }
+          } else {
+            imgElement.style.backgroundImage = "none";
+            if (isHeader) {
+              imgElement.innerText =
+                Data.state.user.name.charAt(0).toUpperCase() || "U";
+              imgElement.style.display = "flex";
+              imgElement.style.alignItems = "center";
+              imgElement.style.justifyContent = "center";
+              imgElement.style.color = "#fff";
+            } else if (imgElement.tagName === "IMG") {
+              imgElement.style.display = "none";
+              if (placeholderElement) placeholderElement.style.display = "flex";
+            }
+          }
+        },
+      };
+
+      // --- TUTORIAL ENGINE ---
+      const Tutorial = {
+        steps: [],
+        curr: 0,
+        initSteps: function () {
+          this.steps = [
+            {
+              target: "header-area",
+              text: `Olá, ${Data.state.user.name}! Bem-vindo ao seu portal.`,
+            },
+            {
+              target: "chart-area",
+              text: "Aqui você vê o resumo gráfico dos seus gastos.",
+            },
+            {
+              target: "fab-btn",
+              text: "Toque neste botão para adicionar um gasto.",
+            },
+            {
+              target: "list-area",
+              text: "Seus gastos aparecerão nesta lista aqui.",
+            },
+          ];
+        },
+        start: function (force = false) {
+          if (Data.state.settings.tutorialDone && !force) return;
+          this.initSteps();
+          this.curr = 0;
+          UI.get("mascot").classList.add("active");
+          this.position();
+        },
+        position: function () {
+          if (this.curr >= this.steps.length) {
+            this.end();
+            return;
+          }
+          const step = this.steps[this.curr];
+          const target = document.getElementById(step.target);
+          const mascot = UI.get("mascot");
+          const bubble = UI.get("mascot-text");
+
+          if (!target) {
+            this.next();
+            return;
+          }
+
+          const rect = target.getBoundingClientRect();
+          const viewportWidth = window.innerWidth;
+          const viewportHeight = window.innerHeight;
+          const mascotWidth = 260;
+          const mascotHeight = 120;
+
+          let left = rect.left + rect.width / 2 - 30;
+          let top = rect.bottom + 10;
+
+          if (left < 20) left = 20;
+          if (left + mascotWidth > viewportWidth - 20) {
+            left = viewportWidth - mascotWidth - 20;
+          }
+          if (viewportHeight - rect.bottom < 160) {
+            top = rect.top - mascotHeight - 20;
+          }
+          if (top < 20) top = viewportHeight / 2;
+
+          mascot.style.top = top + "px";
+          mascot.style.left = left + "px";
+          bubble.innerText = step.text;
+        },
+        next: function () {
+          this.curr++;
+          this.position();
+        },
+        end: function () {
+          UI.get("mascot").classList.remove("active");
+          if (!Data.state.settings.tutorialDone) {
+            Data.state.settings.tutorialDone = true;
+            Data.save();
+            UI.toast("Tudo pronto! 🚀");
+          }
+        },
+      };
+
+      const Chart = {
+        draw: () => {
+          const svg = UI.get("main-chart");
+          const legend = UI.get("chart-legend");
+          const expenses = Data.state.expenses;
+
+          // Limpa segmentos anteriores
+          Array.from(svg.querySelectorAll(".donut-segment")).forEach((e) =>
+            e.remove()
+          );
+          legend.innerHTML = "";
+
+          let total = 0;
+          const catMap = {};
+
+          expenses.forEach((e) => {
+            total += Number(e.value);
+            catMap[e.category] = (catMap[e.category] || 0) + Number(e.value);
+          });
+
+          UI.get("total-display").innerText = UI.formatCurrency(total);
+          // Reseta o texto central
+          UI.get("chart-center-pct").innerText = "100%";
+          UI.get("chart-center-label").innerText = "Total";
+
+          if (total === 0) {
+            UI.get("chart-center-pct").innerText = "0%";
+            return;
+          }
+
+          let offset = 0;
+          const colors = [
+            "#00E676",
+            "#2979FF",
+            "#FF1744",
+            "#FFC400",
+            "#AB47BC",
+          ];
+          let colorIdx = 0;
+
+          Object.keys(catMap).forEach((cat) => {
+            const val = catMap[cat];
+            const pct = (val / total) * 100;
+            const dashArray = `${pct} ${100 - pct}`;
+            const color = colors[colorIdx % colors.length];
+
+            const circle = document.createElementNS(
+              "http://www.w3.org/2000/svg",
+              "circle"
+            );
+            circle.setAttribute("cx", "21");
+            circle.setAttribute("cy", "21");
+            circle.setAttribute("r", "15.915");
+            circle.setAttribute("fill", "transparent");
+            circle.setAttribute("stroke", color);
+            circle.setAttribute("stroke-width", "5");
+            circle.setAttribute("stroke-dasharray", dashArray);
+            circle.setAttribute("stroke-dashoffset", 100 - offset + 25);
+            circle.classList.add("donut-segment");
+
+            // --- BUGFIX: INTERATIVIDADE NO GRÁFICO ---
+            // Adiciona eventos para mudar o texto central
+            circle.onmouseenter = () => {
+              UI.get("chart-center-pct").innerText = Math.round(pct) + "%";
+              UI.get("chart-center-label").innerText = cat;
+              UI.get("chart-center-pct").style.color = color;
+            };
+            circle.onmouseleave = () => {
+              UI.get("chart-center-pct").innerText = "100%";
+              UI.get("chart-center-label").innerText = "Total";
+              UI.get("chart-center-pct").style.color = "var(--text)";
+            };
+            // ----------------------------------------
+
+            svg.appendChild(circle);
+
+            const leg = document.createElement("div");
+            leg.style =
+              "display:flex; align-items:center; gap:5px; font-size:0.75rem; color: var(--text-sec);";
+            leg.innerHTML = `<div style="width:8px; height:8px; border-radius:50%; background:${color}"></div> ${cat} ${Math.round(
+              pct
+            )}%`;
+            legend.appendChild(leg);
+
+            offset += pct;
+            colorIdx++;
+          });
+        },
+      };
+
+      const App = {
+        currentDetailId: null,
+
+        init: function () {
+          Data.load();
+          if (Data.state.settings.setupDone) {
+            UI.get("login-actions").classList.remove("hidden");
+            UI.get("start-actions").classList.add("hidden");
+            UI.get("user-greeting-text").innerText = `Bem-vindo de volta, ${
+              Data.state.user.name.split(" ")[0]
+            }!`;
+            UI.renderAvatar(UI.get("welcome-avatar-display"), null);
+          } else {
+            UI.get("start-actions").classList.remove("hidden");
+          }
+          UI.showScreen("welcome-screen");
+        },
+
+        router: function (page) {
+          if (page === "dashboard") {
+            if (!Data.state.settings.setupDone) return this.router("setup");
+            this.loadDashboard();
+          } else if (page === "setup") {
+            UI.showScreen("setup-screen");
+          }
+        },
+
+        finishSetup: function () {
+          const name = UI.get("setup-name").value.trim();
+          const age = UI.get("setup-age").value;
+          if (!name) return UI.toast("Preciso saber seu nome!", "⚠️");
+          Data.state.user.name = name;
+          Data.state.user.age = age;
+          Data.state.settings.setupDone = true;
+          Data.save();
+          this.loadDashboard();
+          setTimeout(() => Tutorial.start(true), 1000);
+        },
+
+        loadDashboard: function () {
+          UI.showScreen("dashboard");
+          UI.get("dash-name").innerText = Data.state.user.name;
+          // Renderiza avatar no header garantindo que pegue o estado atual
+          UI.renderAvatar(UI.get("dash-avatar"), null, true);
+          this.renderList();
+          Chart.draw();
+        },
+
+        renderList: function () {
+          const list = UI.get("transactions-list");
+          list.innerHTML = "";
+          const expenses = [...Data.state.expenses].reverse();
+
+          if (expenses.length === 0) {
+            list.innerHTML = `<div style="text-align:center; padding:30px; opacity:0.6;">Toque no + para adicionar.</div>`;
+            return;
+          }
+
+          expenses.forEach((item) => {
+            const el = document.createElement("div");
+            el.className = "t-item";
+            el.onclick = () => App.openDetails(item.id);
+            const catIcon = item.category.substring(0, 2).toUpperCase();
+            el.innerHTML = `
+                        <div class="t-icon">${catIcon}</div>
+                        <div class="t-info">
+                            <div class="t-name">${item.name}</div>
+                            <div class="t-date">${new Date(
+                              item.createdAt
+                            ).toLocaleDateString("pt-BR")}</div>
+                        </div>
+                        <div class="t-val">- ${UI.formatCurrency(
+                          item.value
+                        )}</div>
+                    `;
+            list.appendChild(el);
+          });
+        },
+
+        openTransactionModal: function (editId = null) {
+          const catSel = UI.get("t-category");
+          catSel.innerHTML = Data.state.categories
+            .map((c) => `<option value="${c}">${c}</option>`)
+            .join("");
+          if (editId) {
+            const item = Data.state.expenses.find((e) => e.id === editId);
+            UI.get("modal-title").innerText = "Editar Gasto";
+            UI.get("t-name").value = item.name;
+            UI.get("t-value").value = item.value;
+            UI.get("t-category").value = item.category;
+            UI.get("edit-id").value = item.id;
+          } else {
+            UI.get("modal-title").innerText = "Novo Gasto";
+            UI.get("t-name").value = "";
+            UI.get("t-value").value = "";
+            UI.get("edit-id").value = "";
+          }
+          UI.get("t-modal").classList.add("active");
+        },
+
+        saveTransaction: function () {
+          const name = UI.get("t-name").value;
+          const val = parseFloat(UI.get("t-value").value);
+          const cat = UI.get("t-category").value;
+          const id = UI.get("edit-id").value;
+
+          if (!name || !val) return UI.toast("Preencha tudo!", "⚠️");
+
+          if (id) {
+            const idx = Data.state.expenses.findIndex((e) => e.id === id);
+            if (idx > -1)
+              Data.state.expenses[idx] = {
+                ...Data.state.expenses[idx],
+                name,
+                value: val,
+                category: cat,
+              };
+          } else {
+            Data.addExpense(name, val, cat);
+          }
+          Data.save();
+          this.closeModals();
+          this.loadDashboard();
+        },
+
+        openDetails: function (id) {
+          const item = Data.state.expenses.find((e) => e.id === id);
+          if (!item) return;
+          this.currentDetailId = id;
+          UI.get("det-name").innerText = item.name;
+          UI.get("det-value").innerText = UI.formatCurrency(item.value);
+          UI.get("det-cat").innerText = item.category;
+          UI.get("det-date").innerText = new Date(
+            item.createdAt
+          ).toLocaleDateString();
+          UI.get("details-modal").classList.add("active");
+        },
+
+        editFromDetails: function () {
+          UI.get("details-modal").classList.remove("active");
+          setTimeout(
+            () => this.openTransactionModal(this.currentDetailId),
+            300
+          );
+        },
+
+        deleteFromDetails: function () {
+          if (confirm("Tem certeza?")) {
+            Data.state.expenses = Data.state.expenses.filter(
+              (e) => e.id !== this.currentDetailId
+            );
+            Data.save();
+            this.closeModals();
+            this.loadDashboard();
+          }
+        },
+
+        addCategory: function () {
+          const n = prompt("Nova categoria:");
+          if (n) {
+            Data.state.categories.push(n);
+            Data.save();
+            this.openTransactionModal(UI.get("edit-id").value || null);
+          }
+        },
+
+        openSettings: function () {
+          UI.get("settings-modal").classList.add("active");
+          UI.get("sett-name").value = Data.state.user.name;
+          UI.renderAvatar(
+            UI.get("settings-avatar-preview"),
+            UI.get("settings-avatar-placeholder")
+          );
+        },
+
+        saveSettings: function () {
+          Data.state.user.name = UI.get("sett-name").value;
+          Data.save();
+          UI.get("dash-name").innerText = Data.state.user.name;
+          // --- BUGFIX: Atualiza o avatar do header imediatamente ---
+          UI.renderAvatar(UI.get("dash-avatar"), null, true);
+          // ---------------------------------------------------------
+          this.closeModals();
+          UI.toast("Perfil atualizado!");
+        },
+
+        archiveCycle: function () {
+          if (confirm("Começar gráfico do zero? (Dados serão ocultados).")) {
+            Data.state.expenses = [];
+            Data.save();
+            this.closeModals();
+            this.loadDashboard();
+          }
+        },
+
+        handleAvatarUpload: function (input) {
+          if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+              const img = new Image();
+              img.src = e.target.result;
+              img.onload = () => {
+                const canvas = document.createElement("canvas");
+                const ctx = canvas.getContext("2d");
+                const maxSize = 200;
+                let w = img.width,
+                  h = img.height;
+                if (w > h) {
+                  if (w > maxSize) {
+                    h *= maxSize / w;
+                    w = maxSize;
+                  }
+                } else {
+                  if (h > maxSize) {
+                    w *= maxSize / h;
+                    h = maxSize;
+                  }
+                }
+                canvas.width = w;
+                canvas.height = h;
+                ctx.drawImage(img, 0, 0, w, h);
+                Data.state.user.avatar = canvas.toDataURL("image/jpeg", 0.7);
+                UI.renderAvatar(
+                  UI.get("settings-avatar-preview"),
+                  UI.get("settings-avatar-placeholder")
+                );
+              };
+            };
+            reader.readAsDataURL(input.files[0]);
+          }
+        },
+
+        toggleTheme: function () {
+          Data.state.settings.theme =
+            Data.state.settings.theme === "dark" ? "light" : "dark";
+          document.body.setAttribute("data-theme", Data.state.settings.theme);
+          Data.save();
+        },
+
+        hardReset: function () {
+          if (confirm("Apagar tudo mesmo?")) {
+            localStorage.removeItem(DB_KEY);
+            location.reload();
+          }
+        },
+
+        closeModals: function () {
+          document
+            .querySelectorAll(".modal-overlay")
+            .forEach((m) => m.classList.remove("active"));
+        },
+      };
+
+      window.onload = () => App.init();
+    </script>
+  </body>
+</html>
